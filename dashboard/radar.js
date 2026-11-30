@@ -175,8 +175,8 @@ const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Mat
 const X = (v) => (P + ((v - x0) / (x1 - x0)) * (W - 2 * P)).toFixed(1);
 const Y = (v) => (H - P - ((v - y0) / (y1 - y0)) * (H - 2 * P)).toFixed(1);
 const line = c.map((p) => `${X(p.x)},${Y(p.fit)}`).join(' ');
-const dots = c.map((p) => `<circle cx="${X(p.x)}" cy="${Y(p.obs)}" r="2.4" fill="#8fa8c8"/>`).join('');
-return `<svg style="display:block;width:100%;height:40px" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="#e8a33d" stroke-width="1.6"/>${dots}</svg><div style="font:8.5px var(--mono);color:var(--muted)">fitted size curve (line) vs observed median ×TVL per TVL bin (dots), ${M.value_fit_n} traded comps</div>`;
+const dots = c.map((p) => `<circle cx="${X(p.x)}" cy="${Y(p.obs)}" r="2.4" fill="#7186ab"/>`).join('');
+return `<svg style="display:block;width:100%;height:32px" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="#d98a1f" stroke-width="1.6"/>${dots}</svg><div style="font:8.5px var(--mono);color:var(--muted)">fitted size curve (line) vs observed median ×TVL per TVL bin (dots), ${M.value_fit_n} traded comps</div>`;
 }
 $('dpanels').innerHTML =
 `<div class="dp"><h3>Value if a token launches — typical miss, ${M.value_fit_n} traded comps</h3><table><tr><th>term, added in order</th><th class="num">leave-one-out</th><th class="num">walk-forward</th><th class="num">sign</th><th></th></tr>${vr}</table>${curveSvg()}</div>` +
@@ -367,7 +367,7 @@ html += divider(`The watchlist — all ${wl.length}, in rank order`, '· filtere
 html += wl.map(rowHtml).join('');
 shown = wl.length;
 } else {
-const beyond = byRank.filter((r) => !r.watchlist).slice(0, 16);
+const beyond = byRank.filter((r) => !r.watchlist).slice(0, 5);
 html += divider(`The watchlist — all ${wl.length}, in rank order`, '· every protocol on the house watchlist, priced and verdicted');
 html += wl.map(rowHtml).join('');
 html += divider(`Beyond the watchlist — ${beyond.length} more ranked protocols`, '· priced and verdicted below the line');
@@ -380,7 +380,7 @@ if (ths[6]) ths[6].textContent = 'If it launches · P25–P75';
 const tvl = byRank.reduce((s, r) => s + r.tvl_usd, 0);
 const implied = byRank.reduce((s, r) => s + r.implied_value_usd, 0);
 $('count').textContent = `Dense board — ${shown} of ${rows.length} protocols on one frame · ${money(tvl)} TVL · ${money(implied)} implied in all ${rows.length}`;
-const shownRows = byRank.filter((r) => r.watchlist).concat(byRank.filter((r) => !r.watchlist).slice(0, 16));
+const shownRows = byRank.filter((r) => r.watchlist).concat(byRank.filter((r) => !r.watchlist).slice(0, 5));
 const bestHands = [...shownRows].sort((a, b) => econ(b).perHour - econ(a).perHour).slice(0, 3);
 document.querySelector('.foot').textContent =
 `One frame — ${shown} of ${rows.length} ranked protocols on one frame; the live page carries all ${rows.length}, with filters, expandable plans and a detail view each. Best hands-on hours on this frame: ${bestHands.map((r) => `${r.name} ${perHourText(econ(r).perHour)}/h`).join(' · ')}. Snapshot as of ${M.as_of} · values are this radar's own claim from the snapshot's figures alone — not a prediction that a token will be issued.`;
